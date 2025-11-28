@@ -30,6 +30,7 @@ import {
   targetCodebases,
 } from "./functionsDeployHelper";
 import { logLabeledBullet } from "../../utils";
+import { runIsolate } from "./prepareIsolate";
 import { getFunctionsConfig, prepareFunctionsUpload } from "./prepareFunctionsUpload";
 import { promptForFailurePolicies, promptForMinInstances } from "./prompts";
 import { needProjectId, needProjectNumber } from "../../projectUtils";
@@ -214,7 +215,10 @@ export async function prepare(
     const cfg = configForCodebase(context.config, codebase);
     const localCfg = requireLocal(cfg, "Remote sources are not supported.");
     const sourceDirName = localCfg.source;
-    const sourceDir = options.config.path(sourceDirName);
+    const sourceDir =
+      localCfg.isolate === true
+        ? await runIsolate(sourceDirName)
+        : options.config.path(sourceDirName);
     const source: args.Source = {};
     if (backend.someEndpoint(wantBackend, () => true)) {
       logLabeledBullet(

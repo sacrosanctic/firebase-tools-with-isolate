@@ -19,7 +19,10 @@ function runCommand(command: string, childOptions: childProcess.SpawnOptions) {
 
   return new Promise<void>((resolve, reject) => {
     logger.info("Running command: " + command);
-    if (command.includes("=")) {
+    /**
+     * This seems to be inappropriate, as turbo build --filter=some/package uses "=" on the filter flag
+     */
+    if (command.includes("=") && !command.includes("turbo")) {
       utils.logWarning(
         clc.yellow(clc.bold("Warning: ")) +
           "Your command contains '=', it may result in the command not running." +
